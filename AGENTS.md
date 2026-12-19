@@ -2,7 +2,7 @@
 
 ## 项目概览
 
-DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重叠判定与通话联动的原生 Android 闹钟应用；技术栈为 Kotlin、Jetpack Compose、Material 3 Expressive、Room、WorkManager 与 AlarmManager；minSdk 26、targetSdk 29、compileSdk 35；目标仓库为 https://github.com/DOFOpenSource/DOFAlarmClock；GitHub Pages 计划由维护者稍后从 `main` 分支 `/docs` 目录开启。
+DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重叠判定与通话联动的原生 Android 闹钟应用；技术栈为 Kotlin、Jetpack Compose、Material 3 Expressive、Room、WorkManager 与 AlarmManager；minSdk 26、targetSdk 29、compileSdk 35；仓库为 https://github.com/DOFOpenSource/DOFAlarmClock，默认分支 `main`，首次交付 commit 为 `477029ba2cd27136f769aab5cf7f9a5582e0d991`；GitHub Pages 发布路径为 `main` 分支 `/docs` 目录，尚未自行开启，留待维护者启用。
 
 ## 目录结构
 
@@ -81,7 +81,7 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 
 ## 当前任务
 
-- [~] 提交并推送远程仓库 — 干净构建、24 项单测、APK/Manifest/docs 检查均已通过 — 提交初始交付并推送 main，随后校验远程并回写 commit hash
+- [~] 同步最终 AGENTS 元数据 — 首次交付 `477029ba2cd27136f769aab5cf7f9a5582e0d991` 已推送并验证，正在回写同步提交 — 推送最终元数据提交并确认工作区干净
 
 ## 任务队列
 
@@ -132,9 +132,9 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 ### M8：验证、推送与远程核验
 
 - [x] 运行 assembleDebug 与 test（clean 构建通过，24 项单测 0 失败）
-- [~] 提交并推送至 main
-- [ ] 验证远程仓库、分支与文档文件
-- [ ] 最终同步 AGENTS.md
+- [x] 提交并推送至 main
+- [x] 验证远程仓库、分支与文档文件
+- [~] 最终同步 AGENTS.md
 
 ## 技术决策记录
 
@@ -150,7 +150,7 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 
 ## 已知问题与风险
 
-- `gh` 命令当前不在 PATH；Git HTTPS 凭据存储中已有 GitHub 凭据，推送阶段仍需用实际 `git push` 验证权限，若失败则停止并记录。
+- `gh` 命令当前不在 PATH；已通过 Git Credential Manager 的 `DogOfFurina114514` 账号成功推送 `main`，后续维护可使用该已存凭据。
 - 当前默认 `java`/`javac` 版本不一致，构建时必须显式设置 `JAVA_HOME=D:\Java\jdk-17`。
 - 本机 JDK 17.0.16 的 NIO Pipe 在选择 Unix domain socket 时报告 `Invalid argument: connect`；构建命令需通过临时 `JAVA_TOOL_OPTIONS=--patch-module=java.base=<patched>` 让 PipeImpl 使用 TCP 回环。该临时补丁只存在于本机临时目录，不进入仓库。
 - 本环境未执行真机/模拟器交互测试；锁屏全屏、真实来电/去电、OEM 后台限制与 Android 13+ 通知兼容行为仍需在目标设备上人工验证。
@@ -198,9 +198,11 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 2026-12-19 | `docs/index.html`、`docs/style.css`、`docs/.nojekyll` | 将首屏改为交付摘要卡片，移除可能被误认为占位截图的 UI 模拟；`.nojekyll` 设为 0 字节
 2026-12-19 | `.gitignore`、工作区清理 | 增加 `*.hprof` 忽略规则，并将 Gradle OOM 产生的 791 MB `java_pid7664.hprof` 从工作区移至系统临时目录
 2026-12-19 | 最终验收 | `clean assembleDebug test` 通过；APK 校验为 `org.dofopensource.dofalarmclock`、compileSdk 35、targetSdk 29、minSdk 26；24 项单测 0 失败；禁用权限/接口与 docs 链接检查通过
+2026-12-19 | Git 首次交付 | 创建 commit `477029ba2cd27136f769aab5cf7f9a5582e0d991`（`Initial commit: DOFAlarmClock with smart workday and call-aware ringing`）并成功推送 `ce0dbd3..477029b main -> main`
+2026-12-19 | 远程核验与 AGENTS.md | GitHub API 确认仓库公开、默认分支 `main`、远程 `main` 指向 `477029ba2cd27136f769aab5cf7f9a5582e0d991`；分支 API、`docs/index.html` contents API 与 GitHub blob 页面均返回 HTTP 200；Pages 发布路径记录为 `main /docs`，未开启 Pages
 
 ## 下一步
 
-1. 提交 `Initial commit: DOFAlarmClock with smart workday and call-aware ringing` 并推送 `main`。
-2. 验证远程分支、首次交付 commit hash 与 `docs/index.html` 可访问性。
-3. 将远程结果回写 AGENTS.md 并推送最终同步提交。
+1. 提交并推送本次 `AGENTS.md` 远程元数据同步。
+2. 确认本地 `main` 与 `origin/main` 一致且工作区干净。
+3. 维护者可按需从 `main` 分支 `/docs` 目录开启 GitHub Pages。
