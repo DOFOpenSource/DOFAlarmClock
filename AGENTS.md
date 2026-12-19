@@ -81,7 +81,7 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 
 ## 当前任务
 
-- [~] 同步最终 AGENTS 元数据 — 首次交付 `477029ba2cd27136f769aab5cf7f9a5582e0d991` 已推送并验证，正在回写同步提交 — 推送最终元数据提交并确认工作区干净
+- [x] 完成 DOFAlarmClock 首次交付 — `clean assembleDebug test`、24 项单测、docs 检查、main 推送与 GitHub 远程核验均完成 — 下一步由维护者按需从 `main` 分支 `/docs` 开启 GitHub Pages
 
 ## 任务队列
 
@@ -134,7 +134,7 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 - [x] 运行 assembleDebug 与 test（clean 构建通过，24 项单测 0 失败）
 - [x] 提交并推送至 main
 - [x] 验证远程仓库、分支与文档文件
-- [~] 最终同步 AGENTS.md
+- [x] 最终同步 AGENTS.md
 
 ## 技术决策记录
 
@@ -200,9 +200,10 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 2026-12-19 | 最终验收 | `clean assembleDebug test` 通过；APK 校验为 `org.dofopensource.dofalarmclock`、compileSdk 35、targetSdk 29、minSdk 26；24 项单测 0 失败；禁用权限/接口与 docs 链接检查通过
 2026-12-19 | Git 首次交付 | 创建 commit `477029ba2cd27136f769aab5cf7f9a5582e0d991`（`Initial commit: DOFAlarmClock with smart workday and call-aware ringing`）并成功推送 `ce0dbd3..477029b main -> main`
 2026-12-19 | 远程核验与 AGENTS.md | GitHub API 确认仓库公开、默认分支 `main`、远程 `main` 指向 `477029ba2cd27136f769aab5cf7f9a5582e0d991`；分支 API、`docs/index.html` contents API 与 GitHub blob 页面均返回 HTTP 200；Pages 发布路径记录为 `main /docs`，未开启 Pages
+2026-12-19 | AGENTS.md | 元数据同步提交 `59a54cccd0f3ed34d0a0c1eec20e8fe6b1d989c3` 已推送；复核远程 `main` 一致，`AGENTS.md`、`docs/index.html`、`docs/.nojekyll` contents API 均为 HTTP 200，Pages API 为 404（确认尚未开启）
 
 ## 下一步
 
-1. 提交并推送本次 `AGENTS.md` 远程元数据同步。
-2. 确认本地 `main` 与 `origin/main` 一致且工作区干净。
-3. 维护者可按需从 `main` 分支 `/docs` 目录开启 GitHub Pages。
+1. 维护者可按需从 `main` 分支 `/docs` 目录开启 GitHub Pages。
+2. 在目标真机验证真实来电/去电、锁屏全屏、厂商后台策略与 Android 13+ 通知表现。
+3. 如需自动更新未来节假日，部署符合 README 约定的 HTTPS JSON 并通过 `-PdofHolidayRemoteUrl=...` 构建。
