@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DOFAlarmClock</string>
+    <string name="notification_channel_name">闹钟响铃</string>
+    <string name="notification_channel_description">全屏响铃、稍后提醒与关闭操作</string>
+    <string name="notification_preparing">正在准备闹钟…</string>
+    <string name="notification_ringing_source">来源：%1$s</string>
+    <string name="notification_ringing_with_queue">来源：%1$s · 队列中还有 %2$d 个</string>
+    <string name="notification_queued">队列中还有 %1$d 个闹钟</string>
+    <string name="notification_paused_for_call">通话中，响铃已暂停，通话结束后自动恢复</string>
+    <string name="notification_waiting_call_title">通话中，闹钟等待响铃</string>
+    <string name="notification_waiting_call">通话结束后将响铃 · 待响 %1$d 个</string>
+    <string name="action_snooze">稍后 5 分钟</string>
+    <string name="action_dismiss">关闭</string>
+    <string name="action_dismiss_all">全部关闭</string>
+    <string name="source_smart_workday">智能法定工作日</string>
+    <string name="source_manual_cycle">手动循环</string>
+    <string name="source_deduplicated">双规则命中（已去重）</string>
+</resources>
