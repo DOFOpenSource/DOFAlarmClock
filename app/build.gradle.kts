@@ -12,6 +12,11 @@ val escapedHolidayRemoteUrl = holidayRemoteUrl
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
 
+val buildCounterFile = rootProject.file("build-counter.txt")
+val currentBuildNumber = buildCounterFile.takeIf { it.exists() }
+    ?.readText()?.trim()?.toIntOrNull() ?: 0
+val nextBuildNumber = currentBuildNumber + 1
+
 android {
     namespace = "org.dofopensource.dofalarmclock"
     compileSdk = 35
@@ -20,8 +25,8 @@ android {
         applicationId = "org.dofopensource.dofalarmclock"
         minSdk = 26
         targetSdk = 29
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = nextBuildNumber
+        versionName = "0.0.1 Alpha (${nextBuildNumber.toString().padStart(6, '0')})"
         buildConfigField("String", "HOLIDAY_REMOTE_URL", "\"$escapedHolidayRemoteUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -52,6 +57,14 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    tasks.configureEach {
+        if (name == "assembleDebug" || name == "assembleRelease") {
+            doFirst {
+                buildCounterFile.writeText(nextBuildNumber.toString())
+            }
+        }
     }
 
     packaging {

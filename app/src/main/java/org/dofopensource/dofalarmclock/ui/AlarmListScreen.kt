@@ -15,6 +15,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,12 +38,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -59,6 +67,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import org.dofopensource.dofalarmclock.domain.AlarmItem
+import org.dofopensource.dofalarmclock.domain.AlarmSounds
 import org.dofopensource.dofalarmclock.domain.CallPolicy
 import org.dofopensource.dofalarmclock.domain.HolidayCalendar
 import org.dofopensource.dofalarmclock.domain.ManualCycle
@@ -84,6 +93,7 @@ fun AlarmListScreen(
     onDeleteAlarm: (AlarmItem) -> Unit,
     onRequestPhonePermission: () -> Unit,
     onRequestBatteryOptimization: () -> Unit,
+    isEditorOpen: Boolean = false,
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -97,7 +107,7 @@ fun AlarmListScreen(
                             style = MaterialTheme.typography.headlineLarge,
                         )
                         Text(
-                            text = "规则工作日 · 手动循环 · 通话联动",
+                            text = "工作日 · 循环 · 通话联动",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -109,14 +119,25 @@ fun AlarmListScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                text = { Text("新建闹钟", fontWeight = FontWeight.SemiBold) },
-                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                onClick = onCreateAlarm,
-                shape = MaterialShapes.Cookie12Sided.toShape(),
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
+            AnimatedVisibility(
+                visible = !isEditorOpen,
+                enter = scaleIn(spring(dampingRatio = 0.72f, stiffness = 520f)) + fadeIn(),
+                exit = scaleOut() + fadeOut(),
+            ) {
+                MediumFloatingActionButton(
+                    onClick = onCreateAlarm,
+                    shape = RoundedCornerShape(22.dp),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    elevation = FloatingActionButtonDefaults.elevation(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = "新建闹钟",
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+            }
         },
     ) { innerPadding ->
         LazyColumn(
@@ -207,12 +228,12 @@ private fun HeroCard() {
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
-                    text = "自动区分工作日、周末、法定节假日与调休补班日；多个闹钟按队列依次响铃。",
+                    text = "自动区分工作日、周末、法定节假日与调休补班日，多个闹钟按顺序响铃。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
                 )
                 Text(
-                    text = "内置离线节假日 2025–2026 · 支持可插拔远程刷新",
+                    text = "内置 2025–2026 节假日与调休补班数据",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
                 )
@@ -226,6 +247,7 @@ private fun SetupGuideCard(
     state: SystemGuideState,
     onRequestPhonePermission: () -> Unit,
     onRequestBatteryOptimization: () -> Unit,
+    isEditorOpen: Boolean = false,
 ) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
@@ -414,7 +436,9 @@ private fun AlarmCard(
         ),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier
+                .padding(20.dp)
+                .animateContentSize(spring(dampingRatio = 0.76f, stiffness = 420f)),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -472,7 +496,7 @@ private fun AlarmCard(
                     )
                     if (alarm.vibrate) {
                         Text(
-                            text = "响铃时振动 · 系统默认闹钟声音",
+                            text = "响铃时振动 · " + AlarmSounds.titleFor(alarm.soundUri),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

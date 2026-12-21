@@ -2,7 +2,10 @@ package org.dofopensource.dofalarmclock.data.repository
 
 import org.dofopensource.dofalarmclock.data.local.AlarmDao
 import org.dofopensource.dofalarmclock.data.local.AlarmEntity
+import org.dofopensource.dofalarmclock.data.local.ImportedSoundDao
+import org.dofopensource.dofalarmclock.data.local.ImportedSoundEntity
 import org.dofopensource.dofalarmclock.domain.AlarmItem
+import org.dofopensource.dofalarmclock.domain.AlarmSounds
 import org.dofopensource.dofalarmclock.domain.CallPolicy
 import org.dofopensource.dofalarmclock.domain.ManualCycle
 import org.dofopensource.dofalarmclock.domain.OverlapPolicy
@@ -12,8 +15,11 @@ import kotlinx.coroutines.flow.map
 
 class AlarmRepository(
     private val alarmDao: AlarmDao,
+    private val importedSoundDao: ImportedSoundDao? = null,
     private val nowMillis: () -> Long = System::currentTimeMillis,
 ) {
+    val importedSounds: Flow<List<ImportedSoundEntity>> = importedSoundDao?.observeAll() ?: kotlinx.coroutines.flow.flowOf(emptyList())
+
     val alarms: Flow<List<AlarmItem>> = alarmDao.observeAll().map { entities ->
         entities.map(AlarmMapper::toDomain)
     }
@@ -39,6 +45,22 @@ class AlarmRepository(
     suspend fun delete(id: Long) {
         alarmDao.deleteById(id)
     }
+
+    suspend fun importSound(uri: String, displayName: String) {
+        val name = displayName.trim().take(80).ifBlank { "导入铃声" }
+        importedSoundDao?.upsert(
+            ImportedSoundEntity(
+                uri = uri,
+                displayName = name,
+                importedAt = nowMillis(),
+            ),
+        )
+    }
+
+    suspend fun removeImportedSound(uri: String) {
+        // Only remove the app's record. The original audio file is never modified or deleted.
+        importedSoundDao?.deleteByUri(uri)
+    }
 }
 
 object AlarmMapper {
@@ -62,7 +84,10 @@ object AlarmMapper {
             overlapPolicy = enumValueOrDefault(entity.overlapPolicy, OverlapPolicy.DEDUPLICATE),
             callPolicy = enumValueOrDefault(entity.callPolicy, CallPolicy.DELAY_AFTER_CALL),
             vibrate = entity.vibrate,
-            soundUri = entity.soundUri,
+            soundUri = entity.soundUri ?: AlarmSounds.DEFAULT_ID,
+            ringDurationMinutes = entity.ringDurationMinutes.coerceIn(1, 30),
+            repeatCount = entity.repeatCount.coerceIn(0, 10),
+            repeatIntervalMinutes = entity.repeatIntervalMinutes.coerceIn(1, 60),
         )
     }
 
@@ -85,6 +110,9 @@ object AlarmMapper {
             callPolicy = alarm.callPolicy.name,
             vibrate = alarm.vibrate,
             soundUri = alarm.soundUri,
+            ringDurationMinutes = alarm.ringDurationMinutes.coerceIn(1, 30),
+            repeatCount = alarm.repeatCount.coerceIn(0, 10),
+            repeatIntervalMinutes = alarm.repeatIntervalMinutes.coerceIn(1, 60),
             createdAt = 0L,
             updatedAt = 0L,
         )

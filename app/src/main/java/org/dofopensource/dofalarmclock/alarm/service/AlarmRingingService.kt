@@ -25,6 +25,7 @@ import org.dofopensource.dofalarmclock.R
 import org.dofopensource.dofalarmclock.alarm.AlarmRingingActivity
 import org.dofopensource.dofalarmclock.alarm.CallStateMonitor
 import org.dofopensource.dofalarmclock.domain.AlarmItem
+import org.dofopensource.dofalarmclock.domain.AlarmSounds
 import org.dofopensource.dofalarmclock.domain.CallAction
 import org.dofopensource.dofalarmclock.domain.CallDecisionResolver
 import org.dofopensource.dofalarmclock.domain.TriggerSource
@@ -46,6 +47,8 @@ class AlarmRingingService : Service() {
     private var fallbackRingtone: Ringtone? = null
     private var vibrator: Vibrator? = null
     private var ringTimeout: Runnable? = null
+    private var repeatTimeout: Runnable? = null
+    private var repeatsRemaining: Int = 0
     private var isInCall = false
     private var pausedForCall = false
     private var fallbackPaused = false
@@ -146,6 +149,7 @@ class AlarmRingingService : Service() {
         }
 
         currentEvent = next
+        repeatsRemaining = next.alarm.repeatCount.coerceIn(0, 10)
         pausedForCall = false
         fallbackPaused = false
         val state = next.toUiState(queuedCount = queue.size)
@@ -158,19 +162,19 @@ class AlarmRingingService : Service() {
 
     private fun scheduleTimeout() {
         ringTimeout?.let(mainHandler::removeCallbacks)
+        val durationMillis = currentEvent?.alarm?.ringDurationMinutes
+            ?.coerceIn(1, 30)
+            ?.times(60_000L) ?: 5 * 60_000L
         val timeout = Runnable {
-            if (currentEvent != null) {
-                stopCurrent(snooze = false)
-            }
+            currentEvent?.let { event -> finishOneRingCycle(event) }
         }
         ringTimeout = timeout
-        mainHandler.postDelayed(timeout, RING_DURATION_MILLIS)
+        mainHandler.postDelayed(timeout, durationMillis)
     }
 
     private fun stopCurrent(snooze: Boolean) {
         val event = currentEvent ?: return
-        ringTimeout?.let(mainHandler::removeCallbacks)
-        ringTimeout = null
+        cancelRepeatTimers()
         stopPlayback()
         pausedForCall = false
 
@@ -197,8 +201,7 @@ class AlarmRingingService : Service() {
     }
 
     private fun stopAll() {
-        ringTimeout?.let(mainHandler::removeCallbacks)
-        ringTimeout = null
+        cancelRepeatTimers()
         stopPlayback()
         queue.clear()
         currentEvent = null
@@ -212,11 +215,62 @@ class AlarmRingingService : Service() {
         stopSelf()
     }
 
+    private fun cancelRepeatTimers() {
+        ringTimeout?.let(mainHandler::removeCallbacks)
+        ringTimeout = null
+        repeatTimeout?.let(mainHandler::removeCallbacks)
+        repeatTimeout = null
+    }
+
+    private fun finishOneRingCycle(event: RingEvent) {
+        if (currentEvent?.alarm?.id != event.alarm.id) return
+        ringTimeout = null
+        stopPlayback()
+        pausedForCall = false
+        val remaining = repeatsRemaining
+        if (remaining > 0) {
+            repeatsRemaining = remaining - 1
+            // keep the current event active while waiting for the next reminder cycle
+            val intervalMillis = event.alarm.repeatIntervalMinutes
+                .coerceIn(1, 60)
+                .times(60_000L)
+            RingingSession.update(
+                RingingUiState(
+                    active = true,
+                    alarmId = event.alarm.id,
+                    label = event.alarm.label,
+                    hour = event.alarm.hour,
+                    minute = event.alarm.minute,
+                    source = event.source,
+                    pausedForCall = false,
+                    queuedCount = queue.size,
+                    repeatsRemaining = repeatsRemaining,
+                ),
+            )
+            repeatTimeout = Runnable {
+                repeatTimeout = null
+                val active = currentEvent
+                if (active?.alarm?.id == event.alarm.id) {
+                    if (callMonitor.isInCall || isInCall) {
+                        pauseForCallIfNeeded()
+                    } else {
+                        RingingSession.update(active.toUiState(queuedCount = queue.size, repeatsRemaining = repeatsRemaining))
+                        startPlayback(active.alarm)
+                        scheduleTimeout()
+                        updateRingingNotification()
+                    }
+                }
+            }
+            mainHandler.postDelayed(repeatTimeout!!, intervalMillis)
+            updateRingingNotification()
+        } else {
+            stopCurrent(snooze = false)
+        }
+    }
+
     private fun startPlayback(alarm: AlarmItem) {
         stopPlayback()
-        val preferredUri = alarm.soundUri
-            ?.takeIf(String::isNotBlank)
-            ?.let(Uri::parse)
+        val preferredUri = resolveSoundUri(alarm.soundUri)
         val fallbackUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val uri = preferredUri ?: fallbackUri
@@ -252,6 +306,27 @@ class AlarmRingingService : Service() {
         }
 
         startVibration(alarm)
+    }
+
+    private fun resolveSoundUri(token: String?): Uri? {
+        return when {
+            token.isNullOrBlank() || token == AlarmSounds.SYSTEM_DEFAULT_ID -> null
+            token.startsWith(AlarmSounds.IMPORTED_PREFIX) ->
+                token.removePrefix(AlarmSounds.IMPORTED_PREFIX).takeIf(String::isNotBlank)?.let(Uri::parse)
+            else -> builtInSoundResId(token)?.let { resId ->
+                Uri.parse("android.resource://$packageName/$resId")
+            }
+        }
+    }
+
+    private fun builtInSoundResId(token: String): Int? {
+        return when (token) {
+            AlarmSounds.DEFAULT_ID -> R.raw.alarm_sunrise_beacon
+            "clear_bell" -> R.raw.alarm_clear_bell
+            "deep_pulse" -> R.raw.alarm_deep_pulse
+            "urgent_tri_tone" -> R.raw.alarm_urgent_tri_tone
+            else -> null
+        }
     }
 
     private fun stopPlayback() {
@@ -318,6 +393,8 @@ class AlarmRingingService : Service() {
         if (currentEvent == null || pausedForCall) return
         ringTimeout?.let(mainHandler::removeCallbacks)
         ringTimeout = null
+        repeatTimeout?.let(mainHandler::removeCallbacks)
+        repeatTimeout = null
         pausedForCall = true
         runCatching { mediaPlayer?.pause() }
         if (fallbackRingtone != null) {
@@ -343,6 +420,12 @@ class AlarmRingingService : Service() {
         startVibration(event.alarm)
         RingingSession.setPaused(paused = false, queuedCount = queue.size)
         updateRingingNotification()
+        if (currentEvent?.alarm?.id == event.alarm.id) {
+            if (repeatsRemaining > 0) {
+                val active = currentEvent ?: return
+                RingingSession.update(active.toUiState(queuedCount = queue.size, repeatsRemaining = repeatsRemaining))
+            }
+        }
         scheduleTimeout()
     }
 
@@ -471,7 +554,7 @@ class AlarmRingingService : Service() {
         val source: TriggerSource,
         val snooze: Boolean,
     ) {
-        fun toUiState(queuedCount: Int): RingingUiState {
+        fun toUiState(queuedCount: Int, repeatsRemaining: Int = alarm.repeatCount.coerceIn(0, 10)): RingingUiState {
             return RingingUiState(
                 active = true,
                 alarmId = alarm.id,
@@ -481,6 +564,7 @@ class AlarmRingingService : Service() {
                 source = source,
                 pausedForCall = false,
                 queuedCount = queuedCount,
+                repeatsRemaining = repeatsRemaining,
             )
         }
     }
@@ -497,7 +581,6 @@ class AlarmRingingService : Service() {
         private const val EXTRA_SOURCE = "trigger_source"
         private const val EXTRA_SNOOZE = "snooze"
         private const val EXTRA_SNOOZE_LABEL = "snooze_label"
-        private const val RING_DURATION_MILLIS = 60_000L
         private const val SNOOZE_DURATION_MILLIS = 5 * 60_000L
 
         fun start(

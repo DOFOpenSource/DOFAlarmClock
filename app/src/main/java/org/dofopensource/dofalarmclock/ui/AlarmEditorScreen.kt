@@ -1,7 +1,10 @@
 package org.dofopensource.dofalarmclock.ui
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,6 +22,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Vibration
@@ -27,6 +33,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,21 +48,32 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.DayOfWeek
+import java.util.Locale
+import org.dofopensource.dofalarmclock.data.local.ImportedSoundEntity
 import org.dofopensource.dofalarmclock.domain.AlarmItem
+import org.dofopensource.dofalarmclock.domain.AlarmSounds
 import org.dofopensource.dofalarmclock.domain.CallPolicy
 import org.dofopensource.dofalarmclock.domain.ManualCycle
 import org.dofopensource.dofalarmclock.domain.OverlapPolicy
@@ -73,17 +91,38 @@ fun AlarmEditorScreen(
     onBack: () -> Unit,
     onUpdateDraft: ((AlarmItem) -> AlarmItem) -> Unit,
     onSave: () -> Unit,
+    importedSounds: List<ImportedSoundEntity>,
+    onImportSound: (Uri) -> Unit,
+    onRemoveImportedSound: (String) -> Unit,
 ) {
     val draft = state.draft
-    val timeState = rememberTimePickerState(
-        initialHour = draft.hour,
-        initialMinute = draft.minute,
-        is24Hour = true,
-    )
-
-    LaunchedEffect(timeState.hour, timeState.minute) {
-        if (timeState.hour != draft.hour || timeState.minute != draft.minute) {
-            onUpdateDraft { it.copy(hour = timeState.hour, minute = timeState.minute) }
+    val importSoundLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) onImportSound(uri)
+    }
+    var showTimePicker by remember { mutableStateOf(false) }
+    if (showTimePicker) {
+        // Time picker is created inside the dialog so the editor always opens at the current draft time.
+        val timeState = rememberTimePickerState(
+            initialHour = draft.hour,
+            initialMinute = draft.minute,
+            is24Hour = true,
+        )
+        TimePickerDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                Button(onClick = {
+                    onUpdateDraft { it.copy(hour = timeState.hour, minute = timeState.minute) }
+                    showTimePicker = false
+                }) { Text("确定") }
+            },
+            dismissButton = {
+                FilledTonalButton(onClick = { showTimePicker = false }) { Text("取消") }
+            },
+            title = { Text("选择时间") },
+        ) {
+            TimePicker(state = timeState)
         }
     }
 
@@ -150,12 +189,30 @@ fun AlarmEditorScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                SectionCard(title = "时间与标签") {
-                    Box(
+                SectionCard(title = "时间") {
+                    Surface(
+                        onClick = { showTimePicker = true },
                         modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ) {
-                        TimeInput(state = timeState)
+                        Column(
+                            modifier = Modifier.padding(horizontal = 22.dp, vertical = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                text = String.format(Locale.getDefault(), "%02d:%02d", draft.hour, draft.minute),
+                                style = MaterialTheme.typography.displayLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = "点击选择时间",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(14.dp))
                     OutlinedTextField(
@@ -164,7 +221,7 @@ fun AlarmEditorScreen(
                             onUpdateDraft { it.copy(label = value.take(40)) }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("闹钟标签（可选）") },
+                        label = { Text("闹钟名称") },
                         placeholder = { Text("例如：上班、吃药、周末跑步") },
                         singleLine = true,
                         shape = RoundedCornerShape(22.dp),
@@ -317,7 +374,7 @@ fun AlarmEditorScreen(
                 SectionCard(title = "响铃行为") {
                     ToggleSettingRow(
                         title = "响铃时振动",
-                        description = "使用系统振动器按间歇节奏振动；音频使用 USAGE_ALARM 音频流。",
+                        description = "响铃期间按间歇节奏振动。",
                         checked = draft.vibrate,
                         onCheckedChange = { checked ->
                             onUpdateDraft { it.copy(vibrate = checked) }
@@ -332,7 +389,81 @@ fun AlarmEditorScreen(
                     )
                     HorizontalDivider(Modifier.padding(vertical = 12.dp))
                     Text(
-                        text = "声音：系统默认闹钟铃声。单个触发最多响铃 60 秒；多个闹钟或 SOUND_BOTH 来源同时到达时，使用单一播放器按队列依次响铃，不混音。",
+                        text = "铃声",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    SoundChoiceList(
+                        selectedSound = draft.soundUri,
+                        importedSounds = importedSounds,
+                        onSelect = { token ->
+                            onUpdateDraft { it.copy(soundUri = token) }
+                        },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    FilledTonalButton(
+                        onClick = { importSoundLauncher.launch(arrayOf("audio/*")) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("导入音频文件")
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "导入铃声只保存文件引用；在列表中向左滑动可移除记录，原文件不会被删除。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (importedSounds.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "导入的铃声",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        ImportedSoundList(
+                            importedSounds = importedSounds,
+                            selectedSound = draft.soundUri,
+                            onSelect = { token ->
+                                onUpdateDraft { it.copy(soundUri = token) }
+                            },
+                            onRemove = onRemoveImportedSound,
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    NumberChoiceRow(
+                        title = "响铃时长",
+                        valueText = "${draft.ringDurationMinutes} 分钟",
+                        options = listOf(1, 3, 5, 10, 15, 30),
+                        selected = draft.ringDurationMinutes,
+                        optionLabel = { "${it} 分钟" },
+                        onSelect = { value -> onUpdateDraft { it.copy(ringDurationMinutes = value) } },
+                    )
+                    HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                    NumberChoiceRow(
+                        title = "再响次数",
+                        valueText = "${draft.repeatCount} 次",
+                        options = listOf(0, 1, 2, 3, 5, 10),
+                        selected = draft.repeatCount,
+                        optionLabel = { "${it} 次" },
+                        onSelect = { value -> onUpdateDraft { it.copy(repeatCount = value) } },
+                    )
+                    HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                    NumberChoiceRow(
+                        title = "再响间隔",
+                        valueText = "${draft.repeatIntervalMinutes} 分钟",
+                        options = listOf(1, 3, 5, 10, 15, 30),
+                        selected = draft.repeatIntervalMinutes,
+                        optionLabel = { "${it} 分钟" },
+                        onSelect = { value -> onUpdateDraft { it.copy(repeatIntervalMinutes = value) } },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "每次响铃持续设定时长；结束间隔后再次响起，最多再响设定次数。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -532,5 +663,210 @@ private fun dayLabel(day: DayOfWeek): String {
         DayOfWeek.FRIDAY -> "周五"
         DayOfWeek.SATURDAY -> "周六"
         DayOfWeek.SUNDAY -> "周日"
+    }
+}
+
+@Composable
+private fun SoundChoiceList(
+    selectedSound: String?,
+    importedSounds: List<ImportedSoundEntity>,
+    onSelect: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SoundChoiceRow(
+            title = "系统默认闹钟",
+            description = "使用系统设置的默认闹钟声音",
+            selected = selectedSound.isNullOrBlank() || selectedSound == AlarmSounds.SYSTEM_DEFAULT_ID,
+            onClick = { onSelect(AlarmSounds.SYSTEM_DEFAULT_ID) },
+        )
+        AlarmSounds.builtIn.forEach { option ->
+            SoundChoiceRow(
+                title = option.title,
+                description = option.description,
+                selected = selectedSound == option.id,
+                onClick = { onSelect(option.id) },
+            )
+        }
+        importedSounds.forEach { sound ->
+            val token = AlarmSounds.IMPORTED_PREFIX + sound.uri
+            if (selectedSound != token) {
+                SoundChoiceRow(
+                    title = sound.displayName,
+                    description = "已导入音频",
+                    selected = false,
+                    onClick = { onSelect(token) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SoundChoiceRow(
+    title: String,
+    description: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        },
+        contentColor = if (selected) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (selected) {
+                Icon(Icons.Rounded.Check, contentDescription = "已选择")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImportedSoundList(
+    importedSounds: List<ImportedSoundEntity>,
+    selectedSound: String?,
+    onSelect: (String) -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        importedSounds.forEach { sound ->
+            val token = AlarmSounds.IMPORTED_PREFIX + sound.uri
+            val dismissState = rememberSwipeToDismissBoxState()
+            SwipeToDismissBox(
+                state = dismissState,
+                enableDismissFromStartToEnd = false,
+                enableDismissFromEndToStart = true,
+                onDismiss = { value ->
+                    if (value == SwipeToDismissBoxValue.EndToStart) {
+                        onRemove(sound.uri)
+                    }
+                },
+                backgroundContent = {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "从列表移除",
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                },
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelect(token) },
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (selectedSound == token) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = sound.displayName,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                text = "向左滑动可移除记录，原文件不会删除",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (selectedSound == token) {
+                            Icon(Icons.Rounded.Check, contentDescription = "已选择")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NumberChoiceRow(
+    title: String,
+    valueText: String,
+    options: List<Int>,
+    selected: Int,
+    optionLabel: (Int) -> String,
+    onSelect: (Int) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { option ->
+                FilterChip(
+                    selected = selected == option,
+                    onClick = { onSelect(option) },
+                    label = { Text(optionLabel(option)) },
+                )
+            }
+        }
     }
 }

@@ -81,7 +81,7 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 
 ## 当前任务
 
-- [x] 完成 DOFAlarmClock 首次交付 — `clean assembleDebug test`、24 项单测、docs 检查、main 推送与 GitHub 远程核验均完成 — 下一步由维护者按需从 `main` 分支 `/docs` 开启 GitHub Pages
+- [x] 编辑页重构、响铃重复参数与版本构建号 — M3 时间弹窗、紧凑编辑页、响铃时长/再响次数/再响间隔、页面过渡与自动递增构建号均已完成并通过构建测试 — 已更新 APK 与文档，准备提交推送
 
 ## 任务队列
 
@@ -136,6 +136,34 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 - [x] 验证远程仓库、分支与文档文件
 - [x] 最终同步 AGENTS.md
 
+### M9：docs 多页站点、APK 下载与品牌细节
+
+- [x] 为 docs 页面添加滚动 reveal 与顶部阅读进度条
+- [x] 将页面品牌时钟图标时间调整为 10:13
+- [~] 构建并将 0.1.0 Debug APK 放入 `docs/downloads/`，生成 SHA-256
+- [~] 在 `docs/docs/` 创建安装、规则、通话/电池与故障排查多页使用文档
+- [~] 首页与全部文档改为客户语言，移除技术栈、实现细节与交付表述
+- [~] 网站视觉统一为 Material 3 Expressive：有机形状、分层色调、胶囊按钮与弹性滚动动效
+- [~] 首页增加 APK 下载与使用文档入口，统一多页导航与相对链接
+- [ ] 校验静态站点、提交并推送 `main`
+
+### M10：铃声库、界面体验与客户向多页站点
+
+- [ ] 增加内置强唤醒铃声与系统音频导入
+- [ ] 支持导入铃声左滑移除列表项且不删除原始文件
+- [ ] 将新建闹钟 FAB 改为右下角圆角方形加号按钮并精简正式文案
+- [ ] 修复状态栏/导航栏随应用背景和深色模式联动
+- [ ] 补齐 `docs/docs/` 客户向使用文档，统一 M3E 视觉与滚动动效
+- [ ] 重新构建 APK、更新 `docs/downloads/` 与 SHA-256 并完成推送核验
+
+### M11：编辑页 M3 重构与版本递增
+
+- [x] 编辑页使用紧凑 M3 列表结构与 M3 时间选择弹窗
+- [x] 增加响铃时长、再响次数、再响间隔并持久化、调度和响铃执行
+- [x] 版本改为 0.0.1 Alpha (000001)，每次构建递增最后一位（当前构建 000002）
+- [x] 加强列表/编辑页 M3E 动效与过渡，避免静态堆叠感
+- [x] 更新客户文档、APK 与 SHA-256 并推送
+
 ## 技术决策记录
 
 日期 | 决策 | 理由 | 影响
@@ -147,6 +175,12 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 2026-12-19 | 保留远程仓库既有 `LICENSE` 基线提交，在 `main` 上增量提交 | 远程仓库已存在且默认分支为 `main`，避免覆盖已有历史 | 交付提交以远程 `ce0dbd3d7a461af1bd56568240ddc0305367c78b` 为父提交
 2026-12-19 | 应用包名、namespace 与 applicationId 改为 `org.dofopensource.dofalarmclock` | 用户明确指定组织域名包名 | 源码目录、Manifest 相对类名、BuildConfig 包与全部测试包同步迁移
 2026-12-19 | Material 3 依赖改为 `1.5.0-alpha12` | `1.4.0` 稳定版把 `MaterialExpressiveTheme` 标为 internal；`1.5.0-alpha12` 公开 Expressive Theme/Shapes/ButtonGroup/ToggleButton/FAB Menu，且兼容 compileSdk 35、AGP 8.6 与 Kotlin 2.0.21 | UI 直接使用官方 `MaterialExpressiveTheme`、Expressive motion/shapes 与组件
+2026-12-19 | 静态站点采用首页 + `docs/docs/` 多页使用文档，并将 Debug APK 直接托管于 `docs/downloads/` 并附 SHA-256 | 满足 GitHub Pages 直接从 `main /docs` 发布、无需构建步骤与外部 CDN 的要求，同时让下载和使用说明在同一静态站内可达 | 站点新增共享 `site.js`、文档专用 `docs.css`、5 个文档页面与 APK/SHA-256 文件
+2026-12-19 | 首页精简为产品门户，使用文档采用统一文档壳层并共享顶栏、页脚、`style.css` 与 `site.js` | 降低首页与多页文档之间的视觉割裂和内容重复，形成“了解 → 下载 → 安装 → 使用 → 排障”的连续路径 | 首页保留核心功能、三步上手、下载/文档入口；所有 `docs/docs/` 页面使用同一侧栏、内容卡片与前后页导航
+2026-12-19 | `docs/` 站点定位为客户产品官网与使用帮助中心 | 访客需要了解产品、下载安装并完成设置，而不是阅读开发交付说明 | 客户页面仅保留功能、安装、使用方法、权限说明、常见问题与许可；技术栈、代码架构、构建参数和交付过程只保留在 README/AGENTS
+2026-12-19 | 客户站点视觉采用 Material 3 Expressive 设计语言 | 让网页与 Android 应用保持一致的品牌气质，同时静态站点仍需无外部 CDN 与构建步骤 | 共享样式使用 M3E 色调层、超大圆角、有机形状、胶囊按钮、弹性进入与滚动 reveal；不引入外部字体或脚本库
+2026-12-19 | 铃声使用稳定内置 token + 导入 `content://` URI；导入列表单独持久化，左滑只移除列表记录 | 用户要求内置强唤醒铃声、支持导入且移除导入项时不删除原文件；不复制用户文件可避免占用空间和误删风险 | 内置音频放 `res/raw`，导入 URI 持久化读取权限；左滑仅删除应用内导入记录，原音频文件保持不变
+2026-12-19 | 状态栏/导航栏改为边到边透明并由 Compose 当前主题决定图标明暗 | 固定深色状态栏不会随浅色/深色背景变化，造成割裂 | Activity 启用 edge-to-edge，窗口背景由主题承载；浅色主题使用深色图标，深色主题使用浅色图标
 
 ## 已知问题与风险
 
@@ -154,6 +188,7 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 - 当前默认 `java`/`javac` 版本不一致，构建时必须显式设置 `JAVA_HOME=D:\Java\jdk-17`。
 - 本机 JDK 17.0.16 的 NIO Pipe 在选择 Unix domain socket 时报告 `Invalid argument: connect`；构建命令需通过临时 `JAVA_TOOL_OPTIONS=--patch-module=java.base=<patched>` 让 PipeImpl 使用 TCP 回环。该临时补丁只存在于本机临时目录，不进入仓库。
 - 本环境未执行真机/模拟器交互测试；锁屏全屏、真实来电/去电、OEM 后台限制与 Android 13+ 通知兼容行为仍需在目标设备上人工验证。
+- 新增内置 WAV 铃声由本地合成生成，需在目标设备验证实际响度、循环接缝与振动节奏。
 
 ## 变更日志
 
@@ -201,6 +236,8 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 2026-12-19 | Git 首次交付 | 创建 commit `477029ba2cd27136f769aab5cf7f9a5582e0d991`（`Initial commit: DOFAlarmClock with smart workday and call-aware ringing`）并成功推送 `ce0dbd3..477029b main -> main`
 2026-12-19 | 远程核验与 AGENTS.md | GitHub API 确认仓库公开、默认分支 `main`、远程 `main` 指向 `477029ba2cd27136f769aab5cf7f9a5582e0d991`；分支 API、`docs/index.html` contents API 与 GitHub blob 页面均返回 HTTP 200；Pages 发布路径记录为 `main /docs`，未开启 Pages
 2026-12-19 | AGENTS.md | 元数据同步提交 `59a54cccd0f3ed34d0a0c1eec20e8fe6b1d989c3` 已推送；复核远程 `main` 一致，`AGENTS.md`、`docs/index.html`、`docs/.nojekyll` contents API 均为 HTTP 200，Pages API 为 404（确认尚未开启）
+2026-12-19 | AGENTS.md | 开始 M10：记录铃声导入/移除语义、状态栏联动方案与客户向多页站点任务
+2026-12-20 | 应用 UI/数据/响铃服务与 docs | 完成 M10/M11：内置铃声与导入左滑移除、M3 时间弹窗、紧凑编辑页、响铃时长/再响次数/再响间隔、页面过渡与构建号自动递增；ssembleDebug test 通过，当前构建 0.0.1 Alpha (000002)
 
 ## 下一步
 

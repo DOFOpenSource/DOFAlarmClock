@@ -14,6 +14,7 @@ data class RingingUiState(
     val source: TriggerSource? = null,
     val pausedForCall: Boolean = false,
     val queuedCount: Int = 0,
+    val repeatsRemaining: Int = 0,
 )
 
 object RingingSession {

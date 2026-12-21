@@ -18,7 +18,7 @@ class AppContainer(context: Context) {
     private val database = AlarmDatabase.getInstance(appContext)
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    val alarmRepository = AlarmRepository(database.alarmDao())
+    val alarmRepository = AlarmRepository(database.alarmDao(), database.importedSoundDao())
     val holidayRepository = HolidayRepository(
         holidayDao = database.holidayDao(),
         offlineSource = AssetHolidayOfflineSource(appContext),

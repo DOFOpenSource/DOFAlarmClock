@@ -4,26 +4,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="description" content="DOFAlarmClock：支持智能法定工作日、手动周/月循环、重叠策略与通话联动的原生 Android 闹钟。">
-    <title>DOFAlarmClock — 智能工作日与通话联动闹钟</title>
+    <meta name="description" content="DOFAlarmClock 是一款懂法定工作日、调休补班与通话状态的 Android 闹钟，帮你该响时响、不该响时不打扰。">
+    <title>DOFAlarmClock — 懂日程，也懂通话的 Android 闹钟</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-section="home">
+    <div class="scroll-progress" aria-hidden="true"></div>
     <div class="page-glow page-glow-one" aria-hidden="true"></div>
     <div class="page-glow page-glow-two" aria-hidden="true"></div>
 
     <header class="site-header">
-        <a class="brand" href="#top" aria-label="返回页面顶部">
+        <a class="brand" href="#top" aria-label="DOFAlarmClock 首页">
             <span class="brand-mark" aria-hidden="true">
                 <span class="brand-clock"></span>
             </span>
             <span>DOFAlarmClock</span>
         </a>
-        <nav class="nav" aria-label="页面导航">
-            <a href="#features">功能</a>
-            <a href="#flow">运行链路</a>
-            <a href="#build">构建</a>
-            <a href="#limits">限制</a>
+        <nav class="nav" aria-label="主导航">
+            <a href="#features" data-nav="home">功能</a>
+            <a href="#start">快速上手</a>
+            <a href="docs/index.html" data-nav="docs">使用文档</a>
+            <a class="nav-download" href="downloads/DOFAlarmClock-0.1.0-debug.apk" download>下载应用</a>
             <a href="https://github.com/DOFOpenSource/DOFAlarmClock">GitHub</a>
         </nav>
     </header>
@@ -31,211 +32,224 @@
     <main id="top">
         <section class="hero" aria-labelledby="hero-title">
             <div class="hero-copy">
-                <p class="eyebrow">Android · Kotlin · Jetpack Compose · Material 3 Expressive</p>
+                <p class="eyebrow">懂日程，也懂通话的 Android 闹钟</p>
                 <h1 id="hero-title">DOFAlarmClock</h1>
                 <p class="hero-lead">
-                    一款能识别法定工作日与调休补班、支持手动周/月循环，并在通话期间智能暂停、延迟或跳过的原生 Android 闹钟。
+                    法定节假日不打扰，调休补班日准时提醒；每周、每月循环灵活设置；来电时自动暂停，多个闹钟同时到点也会依次响铃。
                 </p>
                 <div class="hero-actions">
-                    <a class="button button-primary" href="#build">查看构建与安装</a>
-                    <a class="button button-secondary" href="https://github.com/DOFOpenSource/DOFAlarmClock">查看 GitHub 仓库</a>
+                    <a class="button button-primary" href="downloads/DOFAlarmClock-0.1.0-debug.apk" download>
+                        下载 Android 安装包
+                    </a>
+                    <a class="button button-secondary" href="docs/index.html">查看使用文档</a>
                 </div>
-                <dl class="hero-facts" aria-label="项目规格">
+                <dl class="hero-facts" aria-label="使用信息">
                     <div>
-                        <dt>SDK</dt>
-                        <dd>min 26 / target 29 / compile 35</dd>
+                        <dt>适用系统</dt>
+                        <dd>Android 8.0 及以上</dd>
                     </div>
                     <div>
-                        <dt>调度</dt>
-                        <dd>AlarmManager.setAlarmClock()</dd>
+                        <dt>安装包大小</dt>
+                        <dd>约 19.1 MB</dd>
                     </div>
                     <div>
-                        <dt>许可证</dt>
-                        <dd>Apache License 2.0</dd>
+                        <dt>使用方式</dt>
+                        <dd>离线可用</dd>
                     </div>
                 </dl>
             </div>
 
-            <aside class="hero-panel" aria-label="交付摘要">
-                <p class="panel-kicker">交付摘要 · v0.1.0</p>
-                <div class="panel-row">
-                    <span class="status-dot"></span>
-                    <span>Debug 构建</span>
-                    <strong>已通过</strong>
+            <aside class="hero-panel" aria-label="产品特点">
+                <p class="panel-kicker">每天更省心</p>
+                <h2 class="panel-title">该响时响，<br>不该响时不打扰。</h2>
+                <div class="panel-list">
+                    <div class="panel-row">
+                        <span class="status-dot"></span>
+                        <span>法定节假日</span>
+                        <strong>自动跳过</strong>
+                    </div>
+                    <div class="panel-row">
+                        <span class="status-dot status-dot-warm"></span>
+                        <span>调休补班日</span>
+                        <strong>照常提醒</strong>
+                    </div>
+                    <div class="panel-row">
+                        <span class="status-dot status-dot-violet"></span>
+                        <span>正在通话</span>
+                        <strong>结束后再响</strong>
+                    </div>
                 </div>
-                <div class="panel-row">
-                    <span class="status-dot status-dot-warm"></span>
-                    <span>JVM 单元测试</span>
-                    <strong>24 项通过</strong>
-                </div>
-                <div class="panel-row">
-                    <span class="status-dot status-dot-violet"></span>
-                    <span>包名</span>
-                    <strong>org.dofopensource.dofalarmclock</strong>
-                </div>
-                <p class="panel-note">本页面不包含应用截图或占位图片；能力说明以仓库当前代码为准。</p>
+                <p class="panel-note">每个闹钟都能独立设置规则与提醒方式，多个闹钟同时到点也会依次响铃。</p>
             </aside>
         </section>
 
         <section id="features" class="section" aria-labelledby="features-title">
             <div class="section-heading">
-                <p class="section-kicker">已实现能力</p>
-                <h2 id="features-title">把复杂的时间规则收进一个闹钟</h2>
-                <p>页面只列出当前代码中已经实现并经过构建验证的能力。</p>
+                <p class="section-kicker">核心功能</p>
+                <h2 id="features-title">不只准时，更知道什么时候不该打扰</h2>
+                <p>从工作日安排到临时通话，把每天容易忘记的细节交给闹钟处理。</p>
             </div>
 
             <div class="feature-grid">
-                <article class="feature-card feature-card-wide">
-                    <span class="feature-number">01</span>
-                    <h3>多闹钟与独立配置</h3>
-                    <p>每个闹钟独立保存时间、标签、启用状态、规则、重叠策略、通话策略与振动开关，数据由 Room 持久化。</p>
+                <article class="feature-card">
+                    <span class="feature-icon feature-icon-blue" aria-hidden="true">工作日</span>
+                    <h3>智能工作日</h3>
+                    <p>自动区分普通工作日、周末、法定节假日和调休补班日。节假日安心休息，补班日不会漏掉。</p>
                 </article>
                 <article class="feature-card">
-                    <span class="feature-number">02</span>
-                    <h3>智能法定工作日</h3>
-                    <p>区分普通工作日、周末、法定节假日与调休补班日；普通工作日和补班日触发，法定节假日与周末不触发。</p>
+                    <span class="feature-icon feature-icon-gold" aria-hidden="true">循环</span>
+                    <h3>每周 / 每月循环</h3>
+                    <p>可以按每周固定星期几提醒，也可以按每月指定日期提醒，满足倒班、还款、服药等不同安排。</p>
                 </article>
                 <article class="feature-card">
-                    <span class="feature-number">03</span>
-                    <h3>手动周 / 月循环</h3>
-                    <p>既可每周选择多个星期几，也可每月选择多个日期；未选择的日期不会触发。</p>
+                    <span class="feature-icon feature-icon-violet" aria-hidden="true">双规则</span>
+                    <h3>两条规则同时生效</h3>
+                    <p>同一个闹钟可以同时开启智能工作日和手动循环。只命中一条时正常响，两条同时命中时由你决定怎么处理。</p>
                 </article>
                 <article class="feature-card">
-                    <span class="feature-number">04</span>
-                    <h3>两种重叠策略</h3>
-                    <p><code>DEDUPLICATE</code> 任意命中只响一次；<code>SOUND_BOTH</code> 两条同时命中时按来源分别触发并顺序播放。</p>
+                    <span class="feature-icon feature-icon-green" aria-hidden="true">不混乱</span>
+                    <h3>重叠方式由你决定</h3>
+                    <p>同时命中时可以只响一次，也可以按两个来源分别提醒；多个闹钟同时到点时按队列依次响铃，不会混在一起。</p>
                 </article>
                 <article class="feature-card">
-                    <span class="feature-number">05</span>
-                    <h3>通话联动与降级</h3>
-                    <p>通话触发时可延迟到通话结束或静默跳过；响铃中来电/去电会暂停，通话结束恢复。拒绝电话权限则照常响铃。</p>
-                </article>
-                <article class="feature-card feature-card-wide">
-                    <span class="feature-number">06</span>
-                    <h3>前台响铃、全屏与顺序队列</h3>
-                    <p>使用 <code>startForegroundService()</code> 与 5 秒内 <code>startForeground()</code>，通知渠道为 <code>IMPORTANCE_HIGH</code>，锁屏全屏 Activity 由 PendingIntent 触发；多个触发使用单一播放器按队列依次响铃，不混音。</p>
+                    <span class="feature-icon feature-icon-coral" aria-hidden="true">通话</span>
+                    <h3>通话联动</h3>
+                    <p>触发时正在通话，可以等通话结束后再响，也可以静默跳过；响铃中接打电话会自动暂停，通话结束后继续。</p>
                 </article>
                 <article class="feature-card">
-                    <span class="feature-number">07</span>
-                    <h3>Material 3 Expressive</h3>
-                    <p>原生 Jetpack Compose UI，使用官方 <code>MaterialExpressiveTheme</code>、Expressive motion、MaterialShapes、ToggleButton 与 LoadingIndicator。</p>
-                </article>
-                <article class="feature-card">
-                    <span class="feature-number">08</span>
-                    <h3>可插拔节假日数据</h3>
-                    <p>内置 2025–2026 离线数据并通过 Room 缓存，预留远程 HTTPS JSON 刷新接口；规则引擎不硬编码不可更新的调休表。</p>
+                    <span class="feature-icon feature-icon-sky" aria-hidden="true">提醒</span>
+                    <h3>锁屏提醒与稍后处理</h3>
+                    <p>到点可全屏提醒并支持振动；可以稍后 5 分钟、关闭当前闹钟，或在多个闹钟排队时一次关闭全部。</p>
                 </article>
             </div>
         </section>
 
-        <section id="flow" class="section section-tinted" aria-labelledby="flow-title">
+        <section id="start" class="section section-soft" aria-labelledby="start-title">
             <div class="section-heading">
-                <p class="section-kicker">运行链路</p>
-                <h2 id="flow-title">从规则命中到可靠响铃</h2>
-            </div>
-            <ol class="flow-list">
-                <li>
-                    <span class="flow-index">1</span>
-                    <div>
-                        <h3>规则评估</h3>
-                        <p>纯 Kotlin 规则引擎读取日期、节假日类型与手动循环，输出当天命中来源集合。</p>
-                    </div>
-                </li>
-                <li>
-                    <span class="flow-index">2</span>
-                    <div>
-                        <h3>下一次调度</h3>
-                        <p>调度计算为每个闹钟和来源生成下一次时间，以唯一 <code>requestCode + data</code> 注册 AlarmManager。</p>
-                    </div>
-                </li>
-                <li>
-                    <span class="flow-index">3</span>
-                    <div>
-                        <h3>队列响铃</h3>
-                        <p>触发广播启动前台服务，通话策略先决定立即响、等待或跳过；进入响铃后串行播放并显示全屏通知。</p>
-                    </div>
-                </li>
-                <li>
-                    <span class="flow-index">4</span>
-                    <div>
-                        <h3>重算与维护</h3>
-                        <p>每次触发后只重算已触发来源；WorkManager 每日补算并结合开机、时间和时区广播恢复调度。</p>
-                    </div>
-                </li>
-            </ol>
-        </section>
-
-        <section id="build" class="section" aria-labelledby="build-title">
-            <div class="section-heading">
-                <p class="section-kicker">构建与安装</p>
-                <h2 id="build-title">使用 Gradle Wrapper 直接构建</h2>
-                <p>需要 JDK 17 与 Android SDK Platform 35。Windows 使用 <code>gradlew.bat</code>，macOS/Linux 使用 <code>./gradlew</code>。</p>
+                <p class="section-kicker">快速上手</p>
+                <h2 id="start-title">三步开始使用</h2>
+                <p>第一次使用不需要复杂设置，按下面的步骤即可完成。</p>
             </div>
 
-            <div class="build-grid">
-                <article class="code-card">
-                    <h3>环境与构建</h3>
-                    <pre><code>$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
-.\gradlew.bat assembleDebug
-.\gradlew.bat test</code></pre>
-                    <p>Debug APK 位于 <code>app/build/outputs/apk/debug/app-debug.apk</code>。</p>
+            <div class="steps-grid">
+                <article class="step-card">
+                    <span class="step-number">1</span>
+                    <h3>下载并安装</h3>
+                    <p>下载安装包后，在手机上打开并允许本次安装。支持 Android 8.0 及以上设备。</p>
+                    <a href="docs/getting-started.html#install">查看安装方法</a>
                 </article>
-                <article class="code-card">
-                    <h3>安装到设备</h3>
-                    <pre><code>adb install -r app/build/outputs/apk/debug/app-debug.apk</code></pre>
-                    <p>完整环境要求、远程节假日配置和仓库结构见 <a href="../README.md">README.md</a>。</p>
+                <article class="step-card">
+                    <span class="step-number">2</span>
+                    <h3>创建你的闹钟</h3>
+                    <p>选择时间，填写名称，开启智能工作日或每周/每月循环，再决定重叠时如何提醒。</p>
+                    <a href="docs/getting-started.html#create">查看创建步骤</a>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">3</span>
+                    <h3>按需开启通话与后台权限</h3>
+                    <p>电话状态权限用于识别通话，拒绝也不会影响普通响铃；Android 10 及以上建议加入电池优化白名单。</p>
+                    <a href="docs/call-battery.html">查看设置方法</a>
                 </article>
             </div>
-
-            <div class="remote-box">
-                <div>
-                    <h3>远程节假日刷新</h3>
-                    <p>默认不配置在线地址。构建时可传入 HTTPS JSON 数据源；远程失败或为空时保留 Room 中的离线数据。</p>
-                </div>
-                <pre><code>./gradlew assembleDebug \
-  -PdofHolidayRemoteUrl=https://example.com/holidays.json</code></pre>
-            </div>
         </section>
 
-        <section id="limits" class="section section-tinted" aria-labelledby="limits-title">
+        <section id="download" class="section" aria-labelledby="download-title">
             <div class="section-heading">
-                <p class="section-kicker">已知限制</p>
-                <h2 id="limits-title">边界与待验证事项</h2>
+                <p class="section-kicker">下载与帮助</p>
+                <h2 id="download-title">安装包与使用文档都在这里</h2>
+                <p>先下载安装，再按使用文档完成闹钟、通话和电池设置。</p>
             </div>
-            <ul class="limit-list">
-                <li>内置离线节假日仅覆盖 2025–2026 年；其他年份在未配置远程数据时按普通周一至周五与周末处理，不推断未来调休。</li>
-                <li>默认没有在线节假日服务地址；远程数据源需要自行部署符合项目 JSON 格式的 HTTPS 接口。</li>
-                <li>当前使用系统默认闹钟铃声，未实现按闹钟选择本地音频文件的铃声选择器。</li>
-                <li>通话联动只识别通话状态，不读取或记录来电号码。</li>
-                <li>不声明 API 31+ 的精确闹钟权限，不使用 <code>TelephonyCallback</code> 或 <code>foregroundServiceType</code>；个别 OEM 限制下调度层会降级到 <code>setAndAllowWhileIdle()</code>。</li>
-                <li>Material 3 使用兼容 compileSdk 35 的 <code>1.5.0-alpha12</code> 预发布版本。</li>
-                <li>当前构建验证为 debug APK 与 JVM 单测，仍建议在目标真机上验证厂商后台限制、锁屏与真实通话场景。</li>
-            </ul>
+
+            <div class="portal-grid">
+                <article class="download-panel">
+                    <div>
+                        <p class="portal-kicker">当前版本 0.0.1 Alpha (000002)</p>
+                        <h3>DOFAlarmClock 安装包</h3>
+                        <p>适用于 Android 8.0 及以上设备。安装前请确认来源可信，安装后可先创建测试闹钟检查响铃与通知。</p>
+                    </div>
+                    <dl class="download-meta">
+                        <div>
+                            <dt>文件大小</dt>
+                            <dd>约 19.1 MB</dd>
+                        </div>
+                        <div>
+                            <dt>更新日期</dt>
+                            <dd>2026-12-20</dd>
+                        </div>
+                        <div>
+                            <dt>版本类型</dt>
+                            <dd>Alpha 测试版</dd>
+                        </div>
+                    </dl>
+                    <div class="portal-actions">
+                        <a class="button button-primary" href="downloads/DOFAlarmClock-0.1.0-debug.apk" download>
+                            下载安装包
+                        </a>
+                        <a class="button button-secondary" href="downloads/SHA256SUMS.txt">查看文件校验值</a>
+                    </div>
+                </article>
+
+                <article class="portal-card">
+                    <div>
+                        <p class="portal-kicker">使用帮助</p>
+                        <h3>从安装到排障的完整说明</h3>
+                        <p>按主题整理，遇到问题时可以直接找到对应步骤。</p>
+                    </div>
+                    <ul class="docs-link-list">
+                        <li>
+                            <a href="docs/getting-started.html">
+                                <span>安装与首次使用</span>
+                                <small>下载、安装、创建第一个闹钟</small>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="docs/alarms-rules.html">
+                                <span>闹钟、规则与响铃方式</span>
+                                <small>工作日、手动循环、重叠与贪睡</small>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="docs/call-battery.html">
+                                <span>通话联动、权限与电池设置</span>
+                                <small>通话暂停、延迟、通知与后台运行</small>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="docs/troubleshooting.html">
+                                <span>常见问题与使用限制</span>
+                                <small>不响、不提醒、节假日与兼容性说明</small>
+                            </a>
+                        </li>
+                    </ul>
+                    <a class="button button-secondary" href="docs/index.html">打开使用文档中心</a>
+                </article>
+            </div>
         </section>
 
-        <section id="license" class="section license-section" aria-labelledby="license-title">
+        <section class="section license-section" aria-labelledby="license-title">
             <div>
-                <p class="section-kicker">开源许可证</p>
+                <p class="section-kicker">开放与许可</p>
                 <h2 id="license-title">Apache License 2.0</h2>
-                <p>Copyright (C) 2025 DOFOpenSource</p>
-                <p>项目按 Apache License 2.0 授权，可查看仓库中的完整许可证与贡献规范。</p>
+                <p>Copyright (C) 2025 DOFOpenSource。项目以 Apache License 2.0 开放源代码。</p>
             </div>
             <div class="license-actions">
-                <a class="button button-primary" href="../LICENSE">阅读 LICENSE</a>
-                <a class="button button-secondary" href="../CONTRIBUTING.md">贡献指南</a>
+                <a class="button button-primary" href="../LICENSE">查看许可协议</a>
+                <a class="button button-secondary" href="https://github.com/DOFOpenSource/DOFAlarmClock">访问 GitHub</a>
             </div>
         </section>
     </main>
 
     <footer class="site-footer">
-        <p>DOFAlarmClock · 原生 Android 闹钟 · AI 协作开发</p>
-        <nav aria-label="仓库文件">
-            <a href="../README.md">README</a>
-            <a href="../CHANGELOG.md">CHANGELOG</a>
-            <a href="../CONTRIBUTING.md">CONTRIBUTING</a>
-            <a href="../LICENSE">LICENSE</a>
+        <p>DOFAlarmClock · 让每一次提醒更合时宜</p>
+        <nav aria-label="页脚导航">
+            <a href="docs/index.html">使用文档</a>
+            <a href="downloads/DOFAlarmClock-0.1.0-debug.apk" download>下载安装包</a>
+            <a href="downloads/SHA256SUMS.txt">文件校验</a>
+            <a href="../LICENSE">许可协议</a>
             <a href="https://github.com/DOFOpenSource/DOFAlarmClock">GitHub</a>
         </nav>
     </footer>
+
+    <script src="site.js" defer></script>
 </body>
 </html>

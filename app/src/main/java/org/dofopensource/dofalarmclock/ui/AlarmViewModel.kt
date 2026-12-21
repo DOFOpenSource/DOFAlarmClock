@@ -3,6 +3,8 @@ package org.dofopensource.dofalarmclock.ui
 import android.Manifest
 import android.app.Application
 import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
@@ -18,7 +20,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.dofopensource.dofalarmclock.DOFAlarmApplication
+import org.dofopensource.dofalarmclock.data.local.ImportedSoundEntity
 import org.dofopensource.dofalarmclock.domain.AlarmItem
+import org.dofopensource.dofalarmclock.domain.AlarmSounds
 import org.dofopensource.dofalarmclock.domain.HolidayCalendar
 import org.dofopensource.dofalarmclock.domain.ManualCycle
 
@@ -41,6 +45,12 @@ class AlarmViewModel(
     private val container = (application as DOFAlarmApplication).container
     private val alarmRepository = container.alarmRepository
     private val alarmScheduler = container.alarmScheduler
+
+    val importedSounds: StateFlow<List<ImportedSoundEntity>> = alarmRepository.importedSounds.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
+    )
 
     val alarms: StateFlow<List<AlarmItem>> = alarmRepository.alarms.stateIn(
         scope = viewModelScope,
@@ -189,6 +199,68 @@ class AlarmViewModel(
         } else {
             "未授权电话状态：将降级为不感知通话，闹钟照常响"
         }
+    }
+
+    fun importSound(uri: Uri) {
+        val context = getApplication<Application>()
+        val takeFlags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        val permission = runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, takeFlags)
+        }
+        if (permission.isFailure) {
+            _message.value = "无法长期读取该文件，请选择本地音频文件"
+            return
+        }
+        val displayName = queryDisplayName(context, uri)
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    alarmRepository.importSound(
+                        uri = uri.toString(),
+                        displayName = displayName,
+                    )
+                }
+            }.onSuccess {
+                _message.value = "铃声已导入"
+            }.onFailure { error ->
+                _message.value = "导入铃声失败：${error.message ?: "未知错误"}"
+            }
+        }
+    }
+
+    fun removeImportedSound(uri: String) {
+        viewModelScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    alarmRepository.removeImportedSound(uri)
+                }
+            }.onSuccess {
+                _message.value = "已从铃声列表移除，原文件未删除"
+            }.onFailure { error ->
+                _message.value = "移除铃声失败：${error.message ?: "未知错误"}"
+            }
+        }
+    }
+
+    private fun queryDisplayName(context: Context, uri: Uri): String {
+        runCatching {
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) {
+                        val value = cursor.getString(index)
+                        if (!value.isNullOrBlank()) return value
+                    }
+                }
+            }
+        }
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "导入铃声"
     }
 
     fun dismissMessage() {

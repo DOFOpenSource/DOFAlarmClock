@@ -30,6 +30,9 @@ data class AlarmEntity(
     val callPolicy: String,
     val vibrate: Boolean,
     val soundUri: String?,
+    val ringDurationMinutes: Int,
+    val repeatCount: Int,
+    val repeatIntervalMinutes: Int,
     val createdAt: Long,
     val updatedAt: Long,
 )
@@ -83,15 +86,40 @@ interface HolidayDao {
     suspend fun clear()
 }
 
+@Entity(tableName = "imported_sounds")
+data class ImportedSoundEntity(
+    @PrimaryKey
+    val uri: String,
+    val displayName: String,
+    val importedAt: Long,
+)
+
+@Dao
+interface ImportedSoundDao {
+    @Query("SELECT * FROM imported_sounds ORDER BY importedAt DESC")
+    fun observeAll(): Flow<List<ImportedSoundEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(sound: ImportedSoundEntity)
+
+    @Query("DELETE FROM imported_sounds WHERE uri = :uri")
+    suspend fun deleteByUri(uri: String)
+
+    @Query("SELECT * FROM imported_sounds WHERE uri = :uri LIMIT 1")
+    suspend fun getByUri(uri: String): ImportedSoundEntity?
+}
+
 @Database(
-    entities = [AlarmEntity::class, HolidayEntity::class],
-    version = 1,
+    entities = [AlarmEntity::class, HolidayEntity::class, ImportedSoundEntity::class],
+    version = 2,
     exportSchema = false,
 )
 abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
 
     abstract fun holidayDao(): HolidayDao
+
+    abstract fun importedSoundDao(): ImportedSoundDao
 
     companion object {
         @Volatile
@@ -103,7 +131,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "dof_alarm_clock.db",
-                ).build().also { instance = it }
+                ).fallbackToDestructiveMigration().build().also { instance = it }
             }
         }
     }

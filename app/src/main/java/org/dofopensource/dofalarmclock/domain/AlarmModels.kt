@@ -45,7 +45,10 @@ data class AlarmItem(
     val overlapPolicy: OverlapPolicy = OverlapPolicy.DEDUPLICATE,
     val callPolicy: CallPolicy = CallPolicy.DELAY_AFTER_CALL,
     val vibrate: Boolean = true,
-    val soundUri: String? = null,
+    val soundUri: String? = AlarmSounds.DEFAULT_ID,
+    val ringDurationMinutes: Int = 5,
+    val repeatCount: Int = 3,
+    val repeatIntervalMinutes: Int = 10,
 )
 
 enum class HolidayDayType {

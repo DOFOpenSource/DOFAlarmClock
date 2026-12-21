@@ -3,9 +3,9 @@
     <style name="Theme.DOFAlarmClock" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">#101418</item>
-        <item name="android:navigationBarColor">#101418</item>
-        <item name="android:statusBarColor">#101418</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#F7FAFD</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 </resources>
