@@ -189,6 +189,7 @@ DOFAlarmClock 是一款支持智能法定工作日、手动周/月循环、重�
 - 本机 JDK 17.0.16 的 NIO Pipe 在选择 Unix domain socket 时报告 `Invalid argument: connect`；构建命令需通过临时 `JAVA_TOOL_OPTIONS=--patch-module=java.base=<patched>` 让 PipeImpl 使用 TCP 回环。该临时补丁只存在于本机临时目录，不进入仓库。
 - 本环境未执行真机/模拟器交互测试；锁屏全屏、真实来电/去电、OEM 后台限制与 Android 13+ 通知兼容行为仍需在目标设备上人工验证。
 - 新增内置 WAV 铃声由本地合成生成，需在目标设备验证实际响度、循环接缝与振动节奏。
+- 2026-12-20 推送提交 `4f66ae1` 时发现 Git 全局代理 `http://127.0.0.1:26561` 不可达；GitHub HTTPS API 返回 200。下次推送使用仅本次生效的 `-c http.proxy= -c https.proxy=` 绕过，不修改用户全局配置。
 
 ## 变更日志
 
